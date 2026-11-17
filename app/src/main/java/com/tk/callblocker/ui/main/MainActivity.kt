@@ -1,0 +1,123 @@
+package com.tk.callblocker.ui.main
+
+import android.Manifest
+import android.app.role.RoleManager
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.tk.callblocker.R
+import com.tk.callblocker.appContainer
+import com.tk.callblocker.databinding.ActivityMainBinding
+import com.tk.callblocker.ui.logs.LogsActivity
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    private val viewModel: MainViewModel by viewModels { appContainer().mainViewModelFactory() }
+
+    private val roleRequestLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) viewModel.onRoleRequestGranted() else viewModel.onRoleRequestFailed()
+        }
+
+    private val contactsPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (!isGranted) viewModel.onContactsPermissionDenied()
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.mainButtonToggle.setOnClickListener { viewModel.onToggleClicked() }
+        binding.mainButtonViewLogs.setOnClickListener {
+            startActivity(Intent(this, LogsActivity::class.java))
+        }
+
+        requestContactsPermissionIfMissing()
+        observeViewModel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.onScreenResumed()
+    }
+
+    private fun observeViewModel() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.state.collect(::render) }
+                launch { viewModel.events.collect(::handle) }
+            }
+        }
+    }
+
+    private fun requestContactsPermissionIfMissing() {
+        val isGranted =
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) ==
+                PackageManager.PERMISSION_GRANTED
+        if (isGranted) return
+
+        contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+    }
+
+    private fun handle(event: MainEvent) {
+        when (event) {
+            MainEvent.RequestCallScreeningRole -> launchRoleRequest()
+            is MainEvent.ShowMessage -> Toast.makeText(this, event.messageRes, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun launchRoleRequest() {
+        val roleManager = getSystemService(RoleManager::class.java)
+        if (roleManager == null || !roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+            viewModel.onRoleRequestFailed()
+            return
+        }
+
+        roleRequestLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+    }
+
+    private fun render(state: MainUiState) {
+        when (state.status) {
+            BlockingStatus.ENABLED ->
+                renderTexts(
+                    titleRes = R.string.status_enabled,
+                    descriptionRes = R.string.status_description_enabled,
+                    buttonRes = R.string.button_disable,
+                )
+            BlockingStatus.DISABLED ->
+                renderTexts(
+                    titleRes = R.string.status_disabled,
+                    descriptionRes = R.string.status_description_disabled,
+                    buttonRes = R.string.button_enable,
+                )
+            BlockingStatus.ROLE_MISSING ->
+                renderTexts(
+                    titleRes = R.string.status_disabled,
+                    descriptionRes = R.string.status_description_role_missing,
+                    buttonRes = R.string.button_enable,
+                )
+        }
+    }
+
+    private fun renderTexts(
+        titleRes: Int,
+        descriptionRes: Int,
+        buttonRes: Int,
+    ) {
+        binding.mainTextStatusTitle.setText(titleRes)
+        binding.mainTextStatusDescription.setText(descriptionRes)
+        binding.mainButtonToggle.setText(buttonRes)
+    }
+}

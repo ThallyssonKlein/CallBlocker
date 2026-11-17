@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="spacing_xsmall">2dp</dimen>
+    <dimen name="spacing_small">8dp</dimen>
+    <dimen name="spacing_normal">12dp</dimen>
+    <dimen name="spacing_medium">16dp</dimen>
+    <dimen name="spacing_xlarge">40dp</dimen>
+    <dimen name="divider_height">1dp</dimen>
+
+    <dimen name="main_status_margin_top">120dp</dimen>
+    <dimen name="main_description_margin_horizontal">32dp</dimen>
+    <dimen name="main_bottom_margin">48dp</dimen>
+    <dimen name="main_button_width">220dp</dimen>
+    <dimen name="main_button_height">56dp</dimen>
+
+    <dimen name="text_size_title">22sp</dimen>
+    <dimen name="text_size_subtitle">16sp</dimen>
+    <dimen name="text_size_body">15sp</dimen>
+    <dimen name="text_size_caption">13sp</dimen>
+</resources>

@@ -17,6 +17,7 @@
     <string name="button_view_logs">View blocked calls</string>
     <string name="logs_title">Blocked Calls</string>
     <string name="logs_empty">No blocked calls yet.</string>
+    <string name="logs_error">Could not load the blocked calls. Clear the logs to recover.</string>
     <string name="logs_clear_menu">Clear logs</string>
     <string name="logs_clear_title">Clear logs</string>
     <string name="logs_clear_message">Are you sure you want to delete all blocked call logs?</string>

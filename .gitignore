@@ -5,6 +5,6 @@ local.properties
 .DS_Store
 build/
 captures/
-.externalNativeBuildxs
+.externalNativeBuild
 .cxx/
 *.apk

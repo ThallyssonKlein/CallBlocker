@@ -3,31 +3,31 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="12dp">
+    android:paddingStart="@dimen/spacing_medium"
+    android:paddingEnd="@dimen/spacing_medium"
+    android:paddingTop="@dimen/spacing_normal"
+    android:paddingBottom="@dimen/spacing_normal">
 
     <TextView
-        android:id="@+id/textNumber"
+        android:id="@+id/blocked_call_text_number"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
+        android:textSize="@dimen/text_size_subtitle"
         android:textStyle="bold"
-        android:textColor="#212121" />
+        android:textColor="@color/text_primary" />
 
     <TextView
-        android:id="@+id/textTimestamp"
+        android:id="@+id/blocked_call_text_timestamp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textSize="13sp"
-        android:textColor="#757575" />
+        android:layout_marginTop="@dimen/spacing_xsmall"
+        android:textSize="@dimen/text_size_caption"
+        android:textColor="@color/text_caption" />
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="12dp"
-        android:background="#E0E0E0" />
+        android:layout_height="@dimen/divider_height"
+        android:layout_marginTop="@dimen/spacing_normal"
+        android:background="@color/divider" />
 
 </LinearLayout>

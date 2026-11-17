@@ -8,55 +8,55 @@
     tools:context=".MainActivity">
 
     <TextView
-        android:id="@+id/textStatusTitle"
+        android:id="@+id/main_text_status_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="22sp"
+        android:textSize="@dimen/text_size_title"
         android:textStyle="bold"
         android:text="@string/status_disabled"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/textStatusDescription"
+        app:layout_constraintBottom_toTopOf="@id/main_text_status_description"
         app:layout_constraintVertical_chainStyle="packed"
-        android:layout_marginTop="120dp" />
+        android:layout_marginTop="@dimen/main_status_margin_top" />
 
     <TextView
-        android:id="@+id/textStatusDescription"
+        android:id="@+id/main_text_status_description"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
+        android:layout_marginTop="@dimen/spacing_medium"
+        android:layout_marginStart="@dimen/main_description_margin_horizontal"
+        android:layout_marginEnd="@dimen/main_description_margin_horizontal"
         android:gravity="center"
-        android:textSize="15sp"
-        android:textColor="#666666"
+        android:textSize="@dimen/text_size_body"
+        android:textColor="@color/text_secondary"
         android:text="@string/status_description_disabled"
-        app:layout_constraintTop_toBottomOf="@id/textStatusTitle"
+        app:layout_constraintTop_toBottomOf="@id/main_text_status_title"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/buttonToggle" />
+        app:layout_constraintBottom_toTopOf="@id/main_button_toggle" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonToggle"
-        android:layout_width="220dp"
-        android:layout_height="56dp"
-        android:layout_marginTop="40dp"
+        android:id="@+id/main_button_toggle"
+        android:layout_width="@dimen/main_button_width"
+        android:layout_height="@dimen/main_button_height"
+        android:layout_marginTop="@dimen/spacing_xlarge"
         android:text="@string/button_enable"
-        app:layout_constraintTop_toBottomOf="@id/textStatusDescription"
+        app:layout_constraintTop_toBottomOf="@id/main_text_status_description"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/buttonViewLogs" />
+        app:layout_constraintBottom_toTopOf="@id/main_button_view_logs" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/buttonViewLogs"
+        android:id="@+id/main_button_view_logs"
         style="@style/Widget.Material3.Button.OutlinedButton"
-        android:layout_width="220dp"
-        android:layout_height="56dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="48dp"
+        android:layout_width="@dimen/main_button_width"
+        android:layout_height="@dimen/main_button_height"
+        android:layout_marginTop="@dimen/spacing_medium"
+        android:layout_marginBottom="@dimen/main_bottom_margin"
         android:text="@string/button_view_logs"
-        app:layout_constraintTop_toBottomOf="@id/buttonToggle"
+        app:layout_constraintTop_toBottomOf="@id/main_button_toggle"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />

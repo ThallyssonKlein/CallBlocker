@@ -2,47 +2,33 @@ package com.tk.callblocker
 
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import android.telecom.CallScreeningService.CallResponse
+import com.tk.callblocker.domain.ScreeningDecision
+import kotlinx.coroutines.launch
 
-/**
- * Registered as the system's call-screening service (granted via RoleManager.ROLE_CALL_SCREENING).
- * Called by the OS for every incoming call before it rings.
- */
+// Registered as the system call-screening service (requires ROLE_CALL_SCREENING).
+// The OS invokes it before every incoming call rings.
 class CallBlockerService : CallScreeningService() {
-
     override fun onScreenCall(callDetails: Call.Details) {
-        if (!Prefs.isBlockingEnabled(this)) {
-            allowCall(callDetails)
-            return
-        }
-
+        val container = appContainer()
         val number = callDetails.handle?.schemeSpecificPart
-        // Without a number to check, or without contacts permission, don't block.
-        if (number.isNullOrBlank() || ContactsLookup.isNumberInContacts(this, number)) {
-            allowCall(callDetails)
-        } else {
-            blockCall(callDetails, number)
+
+        container.applicationScope.launch {
+            val decision = container.callScreener.decide(number)
+            if (decision is ScreeningDecision.Block) container.recordBlockedCall(decision.number)
+
+            respondToCall(callDetails, responseFor(decision))
         }
     }
 
-    private fun allowCall(callDetails: Call.Details) {
-        val response = CallResponse.Builder()
-            .setDisallowCall(false)
-            .setRejectCall(false)
-            .setSkipCallLog(false)
-            .setSkipNotification(false)
-            .build()
-        respondToCall(callDetails, response)
-    }
-
-    private fun blockCall(callDetails: Call.Details, number: String) {
-        Prefs.addBlockedCallLog(this, number)
-        val response = CallResponse.Builder()
-            .setDisallowCall(true)
-            .setRejectCall(true)
-            .setSkipCallLog(false)
-            .setSkipNotification(true)
-            .build()
-        respondToCall(callDetails, response)
-    }
+    private fun responseFor(decision: ScreeningDecision): CallResponse =
+        when (decision) {
+            ScreeningDecision.Allow -> CallResponse.Builder().build()
+            is ScreeningDecision.Block ->
+                CallResponse
+                    .Builder()
+                    .setDisallowCall(true)
+                    .setRejectCall(true)
+                    .setSkipNotification(true)
+                    .build()
+        }
 }

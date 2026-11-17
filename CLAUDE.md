@@ -4,20 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 34) that rejects incoming calls from numbers not in the user's contacts. There are no tests and no lint config beyond Android defaults; CI is only a CodeQL workflow (`.github/workflows/codeql.yml`).
+Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 34) that rejects incoming calls from numbers not in the user's contacts. Unit tests live in `app/src/test` (JUnit 5, MockK, Turbine, coroutines-test); CI is only a CodeQL workflow (`.github/workflows/codeql.yml`). The `.claude/rules/` files are the coding rules for this repo.
 
 ## Commands
 
-Run from the repo root (`local.properties` holds the Android SDK path):
+Run from the repo root (`local.properties` holds the Android SDK path). After any change, run in this order (see `.claude/rules/project-setup/verify-after-edit.md`):
 
-- `./gradlew assembleDebug` — build debug APK
-- `./gradlew assembleRelease` — build release APK (minify disabled)
+- `./gradlew ktlintFormat` — format
+- `./gradlew detekt lintDebug` — static analysis
+- `./gradlew testDebugUnitTest` — unit tests
+- `./gradlew build` — full build; also runs ktlint, detekt, lint, tests and `koverVerify` (80% line/branch/instruction)
 - `./gradlew installDebug` — install on a connected device/emulator
-- `./gradlew lint` — Android lint
+- `./gradlew koverHtmlReportDebug` — coverage report in `app/build/reports/kover/htmlDebug`
+
+Dependency and plugin versions live only in `gradle/libs.versions.toml`.
 
 ## Architecture
 
-- `CallBlockerService` is a `CallScreeningService` declared in the manifest with `BIND_SCREENING_SERVICE`. The OS calls `onScreenCall` for every incoming call; it allows the call if blocking is disabled, the number is missing, or the number is in contacts, otherwise it rejects the call (skipping the notification) and records it via `Prefs`. The service only works once the app holds `RoleManager.ROLE_CALL_SCREENING`, which `MainActivity` requests along with `READ_CONTACTS`.
-- `ContactsLookup` uses `ContactsContract.PhoneLookup` for matching. Without contacts permission it returns false, so every call with a number would be blocked.
-- `Prefs` is the only persistence: a `SharedPreferences` file holding the enable flag and a JSON-array blocked-call log (newest first, capped at 200 entries). The service and the UI (`MainActivity`, `LogsActivity` with `BlockedCallAdapter`) share state through it.
-- UI uses ViewBinding (`buildFeatures.viewBinding`), RecyclerView and Material components. User-facing strings are in English in `res/values/strings.xml`.
+Layers (package `com.tk.callblocker`), dependencies pointing inward: `ui` -> `domain` <- `data`.
+
+- `domain`: plain Kotlin, no `android.*`. Interfaces (`BlockingSettings`, `BlockedCallLog`, `ContactsChecker`, `ContactsPermission`, `CallScreeningRole`), `CallScreener` (decides allow/block: blocking disabled, missing number, number in contacts, missing contacts permission or a failed/slow lookup all allow the call; only a number outside the contacts is blocked) and `RecordBlockedCallUseCase`.
+- `data`: `KeyValueBlockingSettings` and `KeyValueBlockedCallLog` (JSON array via `BlockedCallJsonCodec`, newest first, capped at 200 entries, guarded by a `Mutex`) on top of the `KeyValueStore` interface. `data/platform` holds the Android adapters (`SharedPreferences`, `ContentResolver` + `ContactsContract.PhoneLookup`, `RoleManager`, permission check); they are excluded from Kover and need `androidTest` coverage.
+- `ui/main` and `ui/logs`: ViewBinding Activities, `ViewModel`s exposing `StateFlow<UiState>` (and a one-shot `events` flow on the main screen), `BlockedCallAdapter` (`ListAdapter`).
+- `CallBlockerService` is the `CallScreeningService` (`BIND_SCREENING_SERVICE`). It launches on the application scope, asks `CallScreener` for a decision, records blocked calls and responds. It only works once the app holds `RoleManager.ROLE_CALL_SCREENING`, which `MainActivity` requests along with `READ_CONTACTS`.
+- `di/AppContainer` is the manual composition root, created lazily by `CallBlockerApplication` and reached with `Context.appContainer()`. Dispatchers are injected through `DispatcherProvider`.
+- Logging uses Timber with a `[ClassName]` prefix; never log phone numbers. A `DebugTree` is planted only in debug builds. There are no metrics.
+- User-facing strings are in English in `res/values/strings.xml`; dimensions and colors live in `dimens.xml` / `colors.xml`.
