@@ -30,4 +30,4 @@ Layers (package `com.tk.callblocker`), dependencies pointing inward: `ui` -> `do
 - `CallBlockerService` is the `CallScreeningService` (`BIND_SCREENING_SERVICE`). It launches on the application scope, asks `CallScreener` for a decision, records blocked calls and responds. It only works once the app holds `RoleManager.ROLE_CALL_SCREENING`, which `MainActivity` requests along with `READ_CONTACTS`.
 - `di/AppContainer` is the manual composition root, created lazily by `CallBlockerApplication` and reached with `Context.appContainer()`. Dispatchers are injected through `DispatcherProvider`.
 - Logging uses Timber with a `[ClassName]` prefix; never log phone numbers. A `DebugTree` is planted only in debug builds. There are no metrics.
-- User-facing strings are in English in `res/values/strings.xml`; dimensions and colors live in `dimens.xml` / `colors.xml`.
+- User-facing strings live in `res/values/strings.xml` (English, also the fallback for every untranslated language) and `res/values-pt/strings.xml` (Portuguese); add every new string to both. Dimensions and colors live in `dimens.xml` / `colors.xml`.

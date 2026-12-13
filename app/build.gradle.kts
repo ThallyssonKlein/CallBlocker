@@ -56,6 +56,19 @@ android {
         buildConfig = true
     }
 
+    // Lists the translated languages so Android 13+ offers them in the per-app language setting.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    // Ships every translation in the base APK: a language picked only in the per-app setting
+    // would otherwise be missing when Google Play installs just the device's language splits.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     testOptions {
         unitTests.all { it.useJUnitPlatform() }
     }
