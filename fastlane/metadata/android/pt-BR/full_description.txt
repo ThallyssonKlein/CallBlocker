@@ -1,7 +1,7 @@
 O CallBlocker deixa passar só quem você conhece. Com o bloqueio ligado, toda chamada de um número que não está salvo nos seus contatos é rejeitada automaticamente: o celular não toca e você não é interrompido. As chamadas dos seus contatos tocam normalmente.
 
 COMO FUNCIONA
-• Toque em "Enable blocking" e defina o CallBlocker como app de filtragem de chamadas do celular.
+• Toque em "Ativar bloqueio" e defina o CallBlocker como app identificador de chamadas e spam do celular.
 • Chamadas de números fora dos seus contatos são rejeitadas em silêncio.
 • Veja cada chamada bloqueada, com número e horário, na lista de chamadas bloqueadas.
 • Desligue o bloqueio quando quiser para voltar a receber todas as chamadas.
@@ -16,4 +16,4 @@ PRIVACIDADE EM PRIMEIRO LUGAR
 • Sem anúncios, sem cadastro, sem rastreamento.
 • A lista de chamadas bloqueadas fica só no seu aparelho (as 200 mais recentes) e pode ser apagada quando você quiser.
 
-As telas do app estão em inglês. Requer Android 10 ou mais recente.
+Disponível em português e inglês, conforme o idioma do celular. Requer Android 10 ou mais recente.
