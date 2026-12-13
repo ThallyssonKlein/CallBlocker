@@ -1,0 +1,1 @@
+Automatically rejects calls from numbers that aren't saved in your contacts.

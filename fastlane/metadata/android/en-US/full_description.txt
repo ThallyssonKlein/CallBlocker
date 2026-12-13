@@ -1,0 +1,19 @@
+CallBlocker lets through only the people you know. When blocking is on, any incoming call from a number that isn't saved in your contacts is rejected automatically: your phone doesn't ring and you aren't interrupted. Calls from your contacts ring as usual.
+
+HOW IT WORKS
+• Tap "Enable blocking" and set CallBlocker as your phone's call screening app.
+• Calls from numbers outside your contacts are rejected silently.
+• Check every blocked call, with its number and time, in the blocked calls list.
+• Turn blocking off at any time to let every call through again.
+
+BUILT TO NEVER BLOCK SOMEONE YOU KNOW
+• CallBlocker never blocks calls from saved contacts.
+• If the contacts permission isn't granted, or the contacts lookup fails or takes too long, the call is let through.
+• Calls with a hidden or unavailable number are let through.
+
+PRIVATE BY DESIGN
+• CallBlocker has no internet access: your contacts and call details never leave your phone.
+• No ads, no account, no tracking.
+• The blocked calls list is stored only on your device (the latest 200 calls), and you can clear it at any time.
+
+Requires Android 10 or later.

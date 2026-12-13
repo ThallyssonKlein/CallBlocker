@@ -1,0 +1,1 @@
+Rejeita automaticamente chamadas de números que não estão nos seus contatos.
