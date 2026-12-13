@@ -4,18 +4,23 @@ import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.tk.callblocker.R
 import com.tk.callblocker.appContainer
 import com.tk.callblocker.databinding.ActivityMainBinding
+import com.tk.callblocker.ui.doOnSystemBarInsets
 import com.tk.callblocker.ui.logs.LogsActivity
 import kotlinx.coroutines.launch
 
@@ -35,9 +40,14 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarPadding()
 
         binding.mainButtonToggle.setOnClickListener { viewModel.onToggleClicked() }
         binding.mainButtonViewLogs.setOnClickListener {
@@ -51,6 +61,17 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.onScreenResumed()
+    }
+
+    private fun applySystemBarPadding() {
+        binding.root.doOnSystemBarInsets { systemBars ->
+            binding.root.updatePadding(
+                left = systemBars.left,
+                top = systemBars.top,
+                right = systemBars.right,
+                bottom = systemBars.bottom,
+            )
+        }
     }
 
     private fun observeViewModel() {

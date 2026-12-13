@@ -1,6 +1,16 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import java.util.Properties
 
 val minCoveragePercent = 80
+
+// The upload key and its passwords stay out of git: keystore.properties is ignored and only
+// exists on the machine that builds the Play Store bundle.
+val releaseSigningConfigName = "release"
+val releaseSigningPropertiesFile = rootProject.file("keystore.properties")
+val releaseSigningProperties =
+    Properties().apply {
+        if (releaseSigningPropertiesFile.exists()) releaseSigningPropertiesFile.inputStream().use { load(it) }
+    }
 
 plugins {
     alias(libs.plugins.android.application)
@@ -12,20 +22,32 @@ plugins {
 
 android {
     namespace = "com.tk.callblocker"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tk.callblocker"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+    }
+
+    signingConfigs {
+        if (releaseSigningPropertiesFile.exists()) {
+            create(releaseSigningConfigName) {
+                storeFile = file(releaseSigningProperties.getProperty("storeFile"))
+                storePassword = releaseSigningProperties.getProperty("storePassword")
+                keyAlias = releaseSigningProperties.getProperty("keyAlias")
+                keyPassword = releaseSigningProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName(releaseSigningConfigName)
         }
     }
 
@@ -66,7 +88,9 @@ kover {
                     "com.tk.callblocker.AppContainerAccessKt",
                     "com.tk.callblocker.di.*",
                     "com.tk.callblocker.ui.*Activity",
+                    "com.tk.callblocker.ui.*Activity$*",
                     "com.tk.callblocker.ui.*Adapter*",
+                    "com.tk.callblocker.ui.SystemBarInsetsKt",
                     "com.tk.callblocker.data.platform.*",
                 )
             }

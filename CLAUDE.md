@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 34) that rejects incoming calls from numbers not in the user's contacts. Unit tests live in `app/src/test` (JUnit 5, MockK, Turbine, coroutines-test); CI is only a CodeQL workflow (`.github/workflows/codeql.yml`). The `.claude/rules/` files are the coding rules for this repo.
+Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 36, as Google Play requires for new apps) that rejects incoming calls from numbers not in the user's contacts. Unit tests live in `app/src/test` (JUnit 5, MockK, Turbine, coroutines-test); CI is only a CodeQL workflow (`.github/workflows/codeql.yml`). The `.claude/rules/` files are the coding rules for this repo.
 
 ## Commands
 
@@ -16,6 +16,7 @@ Run from the repo root (`local.properties` holds the Android SDK path). After an
 - `./gradlew build` — full build; also runs ktlint, detekt, lint, tests and `koverVerify` (80% line/branch/instruction)
 - `./gradlew installDebug` — install on a connected device/emulator
 - `./gradlew koverHtmlReportDebug` — coverage report in `app/build/reports/kover/htmlDebug`
+- `./gradlew bundleRelease` — signed AAB for Google Play in `app/build/outputs/bundle/release`. It is signed only when the gitignored `keystore.properties` (keys `storeFile`, `storePassword`, `keyAlias`, `keyPassword`) points at the upload key; without it the release build is unsigned
 
 Dependency and plugin versions live only in `gradle/libs.versions.toml`.
 

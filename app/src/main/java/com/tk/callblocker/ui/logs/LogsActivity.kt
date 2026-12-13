@@ -1,12 +1,16 @@
 package com.tk.callblocker.ui.logs
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -14,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.tk.callblocker.R
 import com.tk.callblocker.appContainer
 import com.tk.callblocker.databinding.ActivityLogsBinding
+import com.tk.callblocker.ui.doOnSystemBarInsets
 import kotlinx.coroutines.launch
 
 class LogsActivity : AppCompatActivity() {
@@ -23,9 +28,14 @@ class LogsActivity : AppCompatActivity() {
     private val adapter = BlockedCallAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
         binding = ActivityLogsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarPadding()
 
         setSupportActionBar(binding.logsToolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -53,6 +63,16 @@ class LogsActivity : AppCompatActivity() {
             }
             else -> super.onOptionsItemSelected(item)
         }
+
+    private fun applySystemBarPadding() {
+        val listBottomPadding = binding.logsRecyclerView.paddingBottom
+        binding.root.doOnSystemBarInsets { systemBars ->
+            binding.root.updatePadding(left = systemBars.left, right = systemBars.right)
+            binding.logsAppBar.updatePadding(top = systemBars.top)
+            binding.logsRecyclerView.updatePadding(bottom = listBottomPadding + systemBars.bottom)
+            binding.logsTextEmpty.updatePadding(bottom = systemBars.bottom)
+        }
+    }
 
     private fun observeState() {
         lifecycleScope.launch {
