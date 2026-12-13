@@ -2,20 +2,29 @@ package com.tk.callblocker.ui.logs
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.ZoneOffset
 import java.util.Locale
 
 class TimestampFormatterTest {
-    @Test
-    fun `should format the epoch as day month year and time in the given zone`() {
-        val formatter = TimestampFormatter(Locale.US, ZoneOffset.UTC)
+    @ParameterizedTest
+    @CsvSource(
+        "pt-BR, '01/01/1970 00:00:00'",
+        "en-US, '1/1/70, 12:00:00 AM'",
+    )
+    fun `should follow the date and time conventions of the locale when formatting`(
+        languageTag: String,
+        expectedTimestamp: String,
+    ) {
+        val formatter = TimestampFormatter(Locale.forLanguageTag(languageTag), ZoneOffset.UTC)
 
-        assertEquals("01/01/1970 00:00:00", formatter.format(0L))
+        assertEquals(expectedTimestamp, formatter.format(0L))
     }
 
     @Test
-    fun `should apply the zone offset when formatting`() {
-        val formatter = TimestampFormatter(Locale.US, ZoneOffset.ofHours(-3))
+    fun `should shift the time when the zone has an offset`() {
+        val formatter = TimestampFormatter(Locale.forLanguageTag("pt-BR"), ZoneOffset.ofHours(-3))
 
         assertEquals("31/12/1969 21:00:00", formatter.format(0L))
     }
