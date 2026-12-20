@@ -2,6 +2,7 @@ package com.tk.callblocker.ui.main
 
 import android.Manifest
 import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -13,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -23,6 +25,7 @@ import com.tk.callblocker.databinding.ActivityMainBinding
 import com.tk.callblocker.ui.doOnSystemBarInsets
 import com.tk.callblocker.ui.logs.LogsActivity
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -53,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         binding.mainButtonViewLogs.setOnClickListener {
             startActivity(Intent(this, LogsActivity::class.java))
         }
+        binding.mainButtonPrivacyPolicy.setOnClickListener { openPrivacyPolicy() }
 
         requestContactsPermissionIfMissing()
         observeViewModel()
@@ -90,6 +94,15 @@ class MainActivity : AppCompatActivity() {
         if (isGranted) return
 
         contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+    }
+
+    private fun openPrivacyPolicy() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, getString(R.string.privacy_policy_url).toUri()))
+        } catch (e: ActivityNotFoundException) {
+            Timber.w(e, "[MainActivity] no app can open the privacy policy")
+            Toast.makeText(this, R.string.privacy_policy_open_failed, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun handle(event: MainEvent) {

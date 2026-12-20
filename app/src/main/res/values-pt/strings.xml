@@ -12,6 +12,10 @@
     <string name="permission_contacts_denied">Permissão de contatos negada. Sem ela, nenhuma chamada será bloqueada.</string>
     <string name="role_request_failed">Não foi possível definir o CallBlocker como app identificador de chamadas e spam.</string>
 
+    <string name="button_privacy_policy">Política de privacidade</string>
+    <string name="privacy_policy_url">https://thallyssonklein.github.io/CallBlocker/privacy-policy.html#pt-br</string>
+    <string name="privacy_policy_open_failed">Não foi possível abrir a política de privacidade. Instale um navegador e tente de novo.</string>
+
     <string name="button_view_logs">Ver chamadas bloqueadas</string>
     <string name="logs_title">Chamadas bloqueadas</string>
     <string name="logs_empty">Nenhuma chamada bloqueada ainda.</string>
