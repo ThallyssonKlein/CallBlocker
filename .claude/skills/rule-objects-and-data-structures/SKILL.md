@@ -1,3 +1,8 @@
+---
+description: "Use when designing Kotlin data models, DTOs or objects with behavior, or chaining through them."
+user-invocable: false
+---
+
 # Objects and Data Structures Rule
 
 Objects hide data behind abstractions and expose behavior. Data structures expose data and carry no meaningful behavior. Never mix these two roles in the same type.

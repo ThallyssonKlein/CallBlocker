@@ -1,7 +1,6 @@
 ---
-name: Unit Test Rule
-description: Isolate the subject under test; mock all dependencies; use builder functions for repeated mock shapes; test coroutines with runTest.
-type: feedback
+description: "Use when writing, changing or fixing Kotlin unit tests."
+user-invocable: false
 ---
 
 # Unit Test Rule

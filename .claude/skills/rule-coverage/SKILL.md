@@ -1,7 +1,6 @@
 ---
-name: Coverage Rule
-description: Implementation classes in src/main must have >= 80% unit test coverage across instructions, branches, and lines (Kover).
-type: feedback
+description: "Use when adding or changing Kotlin implementation code: required test coverage and how to check it."
+user-invocable: false
 ---
 
 # Coverage Rule

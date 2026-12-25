@@ -1,3 +1,8 @@
+---
+description: "Use when writing or reviewing comments or doc comments in Kotlin code, or finding commented-out code."
+user-invocable: false
+---
+
 # Comments Rule
 
 Code must explain itself. A comment is an admission that the code failed to communicate its intent on its own.

@@ -1,3 +1,8 @@
+---
+description: "Use when writing identifiers, messages, comments or test names in Kotlin code: which human language to use."
+user-invocable: false
+---
+
 # Language Rule
 
 All code written under `src/main`, `src/test`, and `src/androidTest` must be in **English** — no exceptions.

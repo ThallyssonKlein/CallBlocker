@@ -1,3 +1,8 @@
+---
+description: "Use when building the Kotlin project, adding or upgrading a dependency, or editing build files."
+user-invocable: false
+---
+
 # Build Tool Rule
 
 Always use **Gradle through the Gradle Wrapper (`./gradlew`)** with the **Kotlin DSL** (`build.gradle.kts`). Never use Maven, Ant, or a globally installed `gradle`.

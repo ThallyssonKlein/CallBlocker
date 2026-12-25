@@ -1,3 +1,8 @@
+---
+description: "Use when writing or editing any log call in Kotlin code: message prefix, level, error argument."
+user-invocable: false
+---
+
 # Log Class Prefix Rule
 
 Every log statement must be prefixed with `[ClassName]` — the exact name of the class where the log is written.

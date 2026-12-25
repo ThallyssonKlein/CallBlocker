@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 36, as Google Play requires for new apps) that rejects incoming calls from numbers not in the user's contacts. Unit tests live in `app/src/test` (JUnit 5, MockK, Turbine, coroutines-test); CI is only a CodeQL workflow (`.github/workflows/codeql.yml`). The `.claude/rules/` files are the coding rules for this repo.
+Call Blocker: a small Android app (Kotlin, single `app` module, package `com.tk.callblocker`, minSdk 29 / target 36, as Google Play requires for new apps) that rejects incoming calls from numbers not in the user's contacts. Unit tests live in `app/src/test` (JUnit 5, MockK, Turbine, coroutines-test); CI is only a CodeQL workflow (`.github/workflows/codeql.yml`). The coding rules for this repo are the `rule-*` skills in `.claude/skills/`, installed with `npx @thallyssonklein/rules install kotlin-mobile` and loaded by description.
 
 ## Commands
 
-Run from the repo root (`local.properties` holds the Android SDK path). After any change, run in this order (see `.claude/rules/project-setup/verify-after-edit.md`):
+Run from the repo root (`local.properties` holds the Android SDK path). After any change, always load the `rule-verify-after-edit` skill and run in this order:
 
 - `./gradlew ktlintFormat` — format
 - `./gradlew detekt lintDebug` — static analysis

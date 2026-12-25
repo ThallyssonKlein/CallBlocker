@@ -1,7 +1,6 @@
 ---
-name: Verify After Edit Rule
-description: After modifying any file under src/main, src/test or src/androidTest, run format, static analysis, the affected tests, and the full build — fix all failures before finishing.
-type: feedback
+description: "Use after editing Kotlin source or test files, before declaring the task done: checks that must pass."
+user-invocable: false
 ---
 
 # Verify After Edit Rule

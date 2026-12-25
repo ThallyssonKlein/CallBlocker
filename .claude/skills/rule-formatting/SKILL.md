@@ -1,3 +1,8 @@
+---
+description: "Use when creating a Kotlin file or arranging code in it: declaration order, vertical spacing, layout."
+user-invocable: false
+---
+
 # Formatting Rule
 
 Code must be readable top-to-bottom. Structure and placement are part of the design.

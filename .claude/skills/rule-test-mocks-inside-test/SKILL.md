@@ -1,3 +1,8 @@
+---
+description: "Use when writing Kotlin tests with mocks: where to declare and configure them (inside the test)."
+user-invocable: false
+---
+
 # Mock Locality Rule
 
 All mock setup — values, return values, and subject instantiation — must live **inside the test function** where they are used. Never hoist mocks into properties, `@Before`, `@BeforeEach`, `@BeforeAll`, or annotation-based injection.

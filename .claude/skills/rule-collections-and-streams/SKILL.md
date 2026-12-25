@@ -1,3 +1,8 @@
+---
+description: "Use when Kotlin code loops over or transforms collections: map, filter, find, any/all, grouping."
+user-invocable: false
+---
+
 # Collections and Sequences Rule
 
 Use the right Kotlin collection operation for each task. Never write a manual `for` loop when a declarative operation expresses the same intent more clearly.
