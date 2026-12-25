@@ -10,6 +10,11 @@
 
     <string name="button_enable">Enable blocking</string>
     <string name="button_disable">Disable blocking</string>
+    <string name="status_contacts_missing">Contacts access needed</string>
+    <string name="status_description_contacts_missing">Without access to your contacts, no calls are blocked.</string>
+    <string name="button_allow_contacts">Allow contacts access</string>
+    <string name="background_restricted_notice">Android is restricting this app in the background, which may stop it from blocking calls. You can change this in the app\'s battery settings.</string>
+    <string name="button_app_settings">Open app settings</string>
 
     <string name="permission_contacts_denied">Contacts permission denied. Without it, no calls will be blocked.</string>
     <string name="role_request_failed">Could not set CallBlocker as the call screening app.</string>

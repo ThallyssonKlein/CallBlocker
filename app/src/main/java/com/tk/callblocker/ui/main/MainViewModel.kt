@@ -3,8 +3,10 @@ package com.tk.callblocker.ui.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tk.callblocker.R
+import com.tk.callblocker.domain.BackgroundRestriction
 import com.tk.callblocker.domain.BlockingSettings
 import com.tk.callblocker.domain.CallScreeningRole
+import com.tk.callblocker.domain.ContactsPermission
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,8 @@ import timber.log.Timber
 class MainViewModel(
     private val blockingSettings: BlockingSettings,
     private val callScreeningRole: CallScreeningRole,
+    private val contactsPermission: ContactsPermission,
+    private val backgroundRestriction: BackgroundRestriction,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState(BlockingStatus.DISABLED))
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -30,7 +34,7 @@ class MainViewModel(
 
     fun onToggleClicked() {
         viewModelScope.launch {
-            if (blockingSettings.isBlockingEnabled()) {
+            if (blockingSettings.isBlockingEnabled() && contactsPermission.isGranted()) {
                 blockingSettings.disableBlocking()
                 refreshStatus()
                 return@launch
@@ -42,8 +46,7 @@ class MainViewModel(
                 return@launch
             }
 
-            blockingSettings.enableBlocking()
-            refreshStatus()
+            enableBlockingAndAskForContacts()
         }
     }
 
@@ -69,6 +72,14 @@ class MainViewModel(
         }
     }
 
+    private suspend fun enableBlockingAndAskForContacts() {
+        blockingSettings.enableBlocking()
+        refreshStatus()
+        if (contactsPermission.isGranted()) return
+
+        _events.send(MainEvent.RequestContactsPermission)
+    }
+
     private suspend fun refreshStatus() {
         val isRoleHeld = callScreeningRole.isHeld()
         val isEnabled = blockingSettings.isBlockingEnabled()
@@ -77,7 +88,12 @@ class MainViewModel(
             blockingSettings.disableBlocking()
         }
 
-        _state.value = MainUiState(statusOf(isEnabled = isEnabled, isRoleHeld = isRoleHeld))
+        val status = statusOf(isEnabled = isEnabled, isRoleHeld = isRoleHeld)
+        _state.value =
+            MainUiState(
+                status = status,
+                isRestrictedInBackground = status == BlockingStatus.ENABLED && backgroundRestriction.isRestricted(),
+            )
     }
 
     private fun statusOf(
@@ -86,7 +102,8 @@ class MainViewModel(
     ): BlockingStatus =
         when {
             !isRoleHeld -> BlockingStatus.ROLE_MISSING
-            isEnabled -> BlockingStatus.ENABLED
-            else -> BlockingStatus.DISABLED
+            !isEnabled -> BlockingStatus.DISABLED
+            !contactsPermission.isGranted() -> BlockingStatus.CONTACTS_PERMISSION_MISSING
+            else -> BlockingStatus.ENABLED
         }
 }

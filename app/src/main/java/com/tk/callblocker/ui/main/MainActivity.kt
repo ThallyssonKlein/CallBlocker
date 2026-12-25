@@ -6,7 +6,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +17,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -27,8 +30,12 @@ import com.tk.callblocker.ui.logs.LogsActivity
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
+private const val PACKAGE_URI_SCHEME = "package"
+
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+
+    private var couldExplainContactsRequest = false
 
     private val viewModel: MainViewModel by viewModels { appContainer().mainViewModelFactory() }
 
@@ -40,6 +47,17 @@ class MainActivity : AppCompatActivity() {
     private val contactsPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             if (!isGranted) viewModel.onContactsPermissionDenied()
+        }
+
+    // Android shows no dialog after a permanent denial, so a tap on the button then leads to the app settings.
+    private val contactsFromButtonLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) return@registerForActivityResult
+
+            viewModel.onContactsPermissionDenied()
+            val wasDialogSuppressed =
+                !couldExplainContactsRequest && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)
+            if (wasDialogSuppressed) openAppSettings()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,6 +75,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, LogsActivity::class.java))
         }
         binding.mainButtonPrivacyPolicy.setOnClickListener { openPrivacyPolicy() }
+        binding.mainButtonAppSettings.setOnClickListener { openAppSettings() }
 
         requestContactsPermissionIfMissing()
         observeViewModel()
@@ -108,6 +127,10 @@ class MainActivity : AppCompatActivity() {
     private fun handle(event: MainEvent) {
         when (event) {
             MainEvent.RequestCallScreeningRole -> launchRoleRequest()
+            MainEvent.RequestContactsPermission -> {
+                couldExplainContactsRequest = shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)
+                contactsFromButtonLauncher.launch(Manifest.permission.READ_CONTACTS)
+            }
             is MainEvent.ShowMessage -> Toast.makeText(this, event.messageRes, Toast.LENGTH_LONG).show()
         }
     }
@@ -123,35 +146,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun render(state: MainUiState) {
-        when (state.status) {
-            BlockingStatus.ENABLED ->
-                renderTexts(
-                    titleRes = R.string.status_enabled,
-                    descriptionRes = R.string.status_description_enabled,
-                    buttonRes = R.string.button_disable,
-                )
-            BlockingStatus.DISABLED ->
-                renderTexts(
-                    titleRes = R.string.status_disabled,
-                    descriptionRes = R.string.status_description_disabled,
-                    buttonRes = R.string.button_enable,
-                )
-            BlockingStatus.ROLE_MISSING ->
-                renderTexts(
-                    titleRes = R.string.status_disabled,
-                    descriptionRes = R.string.status_description_role_missing,
-                    buttonRes = R.string.button_enable,
-                )
-        }
+        binding.mainTextStatusTitle.setText(state.status.titleRes)
+        binding.mainTextStatusDescription.setText(state.status.descriptionRes)
+        binding.mainButtonToggle.setText(state.status.buttonRes)
+        binding.mainGroupRestrictionNotice.isVisible = state.isRestrictedInBackground
     }
 
-    private fun renderTexts(
-        titleRes: Int,
-        descriptionRes: Int,
-        buttonRes: Int,
-    ) {
-        binding.mainTextStatusTitle.setText(titleRes)
-        binding.mainTextStatusDescription.setText(descriptionRes)
-        binding.mainButtonToggle.setText(buttonRes)
+    private fun openAppSettings() {
+        val appUri = Uri.fromParts(PACKAGE_URI_SCHEME, packageName, null)
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appUri))
     }
 }
