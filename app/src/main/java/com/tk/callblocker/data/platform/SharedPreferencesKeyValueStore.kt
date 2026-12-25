@@ -1,6 +1,7 @@
 package com.tk.callblocker.data.platform
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.tk.callblocker.data.KeyValueStore
 
 class SharedPreferencesKeyValueStore(
@@ -21,7 +22,8 @@ class SharedPreferencesKeyValueStore(
         key: String,
         value: String,
     ) {
-        preferences.edit().putString(key, value).apply()
+        // Written synchronously: the system may kill the process right after a call is answered.
+        preferences.edit(commit = true) { putString(key, value) }
     }
 
     override fun remove(key: String) {

@@ -6,17 +6,22 @@ import com.tk.callblocker.domain.ScreeningDecision
 import kotlinx.coroutines.launch
 
 // Registered as the system call-screening service (requires ROLE_CALL_SCREENING).
-// The OS invokes it before every incoming call rings.
+// The OS invokes it before an incoming call rings and also when an outgoing call is placed.
 class CallBlockerService : CallScreeningService() {
     override fun onScreenCall(callDetails: Call.Details) {
+        if (callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) {
+            respondToCall(callDetails, responseFor(ScreeningDecision.Allow))
+            return
+        }
+
         val container = appContainer()
         val number = callDetails.handle?.schemeSpecificPart
 
         container.applicationScope.launch {
             val decision = container.callScreener.decide(number)
-            if (decision is ScreeningDecision.Block) container.recordBlockedCall(decision.number)
-
+            // Answered before recording: the system may kill the app at any moment, and the call comes first.
             respondToCall(callDetails, responseFor(decision))
+            if (decision is ScreeningDecision.Block) container.recordBlockedCall(decision.number)
         }
     }
 
